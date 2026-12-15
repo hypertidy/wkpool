@@ -1,3 +1,17 @@
+# wkpool (development version)
+
+* `pool_triangulate()` gains `engine = "laridae"` (experimental): a constrained
+  Delaunay triangulation of all the polygons in a pool at once, using the ring
+  segments as constraints, so features that share a boundary share its
+  vertices and edges. Refinement arguments (`min_angle`, `max_area`, `size`,
+  ...) in `...` go to `laridae::lari_refine()`, which adds vertices (input
+  vertices keep their `.vx`). Each triangle gets the feature and part of the
+  polygon it lies in, found from the constraints (a point inside each polygon,
+  then a fill that does not cross that polygon's own boundary), so holes,
+  holes filled by other features, and overlapping polygons all come out
+  right. Needs a laridae that returns `edge_sources` (later than 0.1.1) and
+  decido.
+
 # wkpool 0.5.0
 
 * New `tri_as_arrow()` and `tri_from_arrow()`: a triangle pool as an Arrow

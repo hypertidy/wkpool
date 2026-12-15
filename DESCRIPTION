@@ -29,11 +29,13 @@ Suggests:
     decido,
     geos,
     knitr,
+    laridae,
     nanoarrow,
     rmarkdown,
     RTriangle,
     silicate,
     spelling,
+    terra,
     testthat (>= 3.0.0),
     traipse
 VignetteBuilder: knitr
