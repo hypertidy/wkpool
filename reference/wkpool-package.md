@@ -19,6 +19,8 @@ orientation tests after Shewchuk (1997)
 
 Useful links:
 
+- <https://hypertidy.github.io/wkpool/>
+
 - <https://github.com/hypertidy/wkpool>
 
 - Report bugs at <https://github.com/hypertidy/wkpool/issues>

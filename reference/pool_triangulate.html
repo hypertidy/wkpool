@@ -61,7 +61,7 @@ and return the triangles as a <code>wkpool_tri</code> on the same vertex pool.</
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pool_triangulate</span><span class="op">(</span><span class="va">x</span>, engine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decido"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pool_triangulate</span><span class="op">(</span><span class="va">x</span>, engine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decido"</span>, <span class="st">"laridae"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -73,11 +73,11 @@ and return the triangles as a <code>wkpool_tri</code> on the same vertex pool.</
 
 
 <dt id="arg-engine">engine<a class="anchor" aria-label="anchor" href="#arg-engine"></a></dt>
-<dd><p>Triangulation engine, currently only <code>"decido"</code>.</p></dd>
+<dd><p>Triangulation engine, <code>"decido"</code> (ear cutting) or <code>"laridae"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Unused.</p></dd>
+<dd><p>Unused for <code>"decido"</code>; for <code>"laridae"</code>, refinement arguments (see Details).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -96,6 +96,26 @@ part of a multipolygon) is triangulated separately, with its first ring
 as the boundary and later rings as holes, using the path provenance
 recorded by <code><a href="establish_topology.html">establish_topology()</a></code>. Paths that are not closed rings
 (linestrings) are ignored.</p>
+<p>The <code>"laridae"</code> engine (<code><a href="https://hypertidy.github.io/laridae/reference/lari_new.html" class="external-link">laridae::lari_new()</a></code>) is a constrained Delaunay
+triangulation of all the polygons at once, with the ring segments as
+constraints, so features that share a boundary share its vertices and
+edges (the mesh conforms), and the triangulation can be refined by
+minimum angle, maximum area or a sizing field. It always merges
+coincident vertices first (<code><a href="merge_coincident.html">merge_coincident()</a></code>). Refinement adds
+vertices: input vertices keep their <code>.vx</code>, new ones get new ids, so the
+vertex table of the result is larger than the pool's. Arguments in <code>...</code>
+are passed to <code><a href="https://hypertidy.github.io/laridae/reference/lari_refine.html" class="external-link">laridae::lari_refine()</a></code> (<code>min_angle</code>, <code>max_area</code>, <code>size</code>,
+<code>max_steiner</code>, <code>min_edge_length</code>); with none, the result is the
+constrained Delaunay triangulation of the existing vertices. Each triangle
+is given the feature and part of the polygon it lies in, found from the
+constraints: a point inside each polygon is located in the mesh and the
+polygon is the set of triangles reached from it without crossing one of its
+own boundary edges, so overlapping polygons give a triangle once for each
+polygon that holds it. Holes are not meshed apart from those the mesh cannot
+avoid: a hole that no other polygon fills still has triangles (they carry no
+feature and are dropped), and so counts towards refinement. This needs a
+laridae that returns <code>edge_sources</code> (later than 0.1.1) and 'decido', which
+supplies the point inside each polygon.</p>
 <p>The pool can be triangulated before or after <code><a href="merge_coincident.html">merge_coincident()</a></code>. On a
 raw pool each ring's closing coordinate is its own vertex; it is dropped
 from the ring and never used by a triangle. Merging the triangle pool

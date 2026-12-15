@@ -9,7 +9,7 @@ and return the triangles as a `wkpool_tri` on the same vertex pool.
 ## Usage
 
 ``` r
-pool_triangulate(x, engine = c("decido"), ...)
+pool_triangulate(x, engine = c("decido", "laridae"), ...)
 ```
 
 ## Arguments
@@ -21,11 +21,12 @@ pool_triangulate(x, engine = c("decido"), ...)
 
 - engine:
 
-  Triangulation engine, currently only `"decido"`.
+  Triangulation engine, `"decido"` (ear cutting) or `"laridae"`.
 
 - ...:
 
-  Unused.
+  Unused for `"decido"`; for `"laridae"`, refinement arguments (see
+  Details).
 
 ## Value
 
@@ -46,6 +47,31 @@ with its first ring as the boundary and later rings as holes, using the
 path provenance recorded by
 [`establish_topology()`](https://hypertidy.github.io/wkpool/reference/establish_topology.md).
 Paths that are not closed rings (linestrings) are ignored.
+
+The `"laridae"` engine
+([`laridae::lari_new()`](https://hypertidy.github.io/laridae/reference/lari_new.html))
+is a constrained Delaunay triangulation of all the polygons at once,
+with the ring segments as constraints, so features that share a boundary
+share its vertices and edges (the mesh conforms), and the triangulation
+can be refined by minimum angle, maximum area or a sizing field. It
+always merges coincident vertices first
+([`merge_coincident()`](https://hypertidy.github.io/wkpool/reference/merge_coincident.md)).
+Refinement adds vertices: input vertices keep their `.vx`, new ones get
+new ids, so the vertex table of the result is larger than the pool's.
+Arguments in `...` are passed to
+[`laridae::lari_refine()`](https://hypertidy.github.io/laridae/reference/lari_refine.html)
+(`min_angle`, `max_area`, `size`, `max_steiner`, `min_edge_length`);
+with none, the result is the constrained Delaunay triangulation of the
+existing vertices. Each triangle is given the feature and part of the
+polygon it lies in, found from the constraints: a point inside each
+polygon is located in the mesh and the polygon is the set of triangles
+reached from it without crossing one of its own boundary edges, so
+overlapping polygons give a triangle once for each polygon that holds
+it. Holes are not meshed apart from those the mesh cannot avoid: a hole
+that no other polygon fills still has triangles (they carry no feature
+and are dropped), and so counts towards refinement. This needs a laridae
+that returns `edge_sources` (later than 0.1.1) and 'decido', which
+supplies the point inside each polygon.
 
 The pool can be triangulated before or after
 [`merge_coincident()`](https://hypertidy.github.io/wkpool/reference/merge_coincident.md).
