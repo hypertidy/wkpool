@@ -91,6 +91,27 @@ wkpool_tri_empty <- function(crs = wk::wk_crs_inherit(), geodesic = NA) {
 #' recorded by [establish_topology()]. Paths that are not closed rings
 #' (linestrings) are ignored.
 #'
+#' The `"laridae"` engine ([laridae::lari_new()]) is a constrained Delaunay
+#' triangulation of all the polygons at once, with the ring segments as
+#' constraints, so features that share a boundary share its vertices and
+#' edges (the mesh conforms), and the triangulation can be refined by
+#' minimum angle, maximum area or a sizing field. It always merges
+#' coincident vertices first ([merge_coincident()]). Refinement adds
+#' vertices: input vertices keep their `.vx`, new ones get new ids, so the
+#' vertex table of the result is larger than the pool's. Arguments in `...`
+#' are passed to [laridae::lari_refine()] (`min_angle`, `max_area`, `size`,
+#' `max_steiner`, `min_edge_length`); with none, the result is the
+#' constrained Delaunay triangulation of the existing vertices. Each triangle
+#' is given the feature and part of the polygon it lies in, found from the
+#' constraints: a point inside each polygon is located in the mesh and the
+#' polygon is the set of triangles reached from it without crossing one of its
+#' own boundary edges, so overlapping polygons give a triangle once for each
+#' polygon that holds it. Holes are not meshed apart from those the mesh cannot
+#' avoid: a hole that no other polygon fills still has triangles (they carry no
+#' feature and are dropped), and so counts towards refinement. This needs a
+#' laridae that returns `edge_sources` (later than 0.1.1) and 'decido', which
+#' supplies the point inside each polygon.
+#'
 #' The pool can be triangulated before or after [merge_coincident()]. On a
 #' raw pool each ring's closing coordinate is its own vertex; it is dropped
 #' from the ring and never used by a triangle. Merging the triangle pool
@@ -104,8 +125,8 @@ wkpool_tri_empty <- function(crs = wk::wk_crs_inherit(), geodesic = NA) {
 #' `vignette("triangulation", package = "wkpool")`.
 #'
 #' @param x A wkpool with path provenance (from [establish_topology()]).
-#' @param engine Triangulation engine, currently only `"decido"`.
-#' @param ... Unused.
+#' @param engine Triangulation engine, `"decido"` (ear cutting) or `"laridae"`.
+#' @param ... Unused for `"decido"`; for `"laridae"`, refinement arguments (see Details).
 #'
 #' @returns A `wkpool_tri`.
 #'
@@ -123,9 +144,10 @@ wkpool_tri_empty <- function(crs = wk::wk_crs_inherit(), geodesic = NA) {
 #' }
 #'
 #' @export
-pool_triangulate <- function(x, engine = c("decido"), ...) {
+pool_triangulate <- function(x, engine = c("decido", "laridae"), ...) {
   check_wkpool(x)
   engine <- match.arg(engine)
+  if (engine == "laridae") return(pool_triangulate_laridae(x, ...))
   if (!requireNamespace("decido", quietly = TRUE)) {
     stop("pool_triangulate(engine = \"decido\") requires the 'decido' package")
   }

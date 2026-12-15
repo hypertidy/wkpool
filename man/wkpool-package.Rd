@@ -10,6 +10,7 @@ Establishes and maintains vertex pool topology for geometry handled by 'wk'. Seg
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://hypertidy.github.io/wkpool/}
   \item \url{https://github.com/hypertidy/wkpool}
   \item Report bugs at \url{https://github.com/hypertidy/wkpool/issues}
 }

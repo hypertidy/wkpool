@@ -4,14 +4,14 @@
 \alias{pool_triangulate}
 \title{Triangulate the polygons in a pool}
 \usage{
-pool_triangulate(x, engine = c("decido"), ...)
+pool_triangulate(x, engine = c("decido", "laridae"), ...)
 }
 \arguments{
 \item{x}{A wkpool with path provenance (from \code{\link[=establish_topology]{establish_topology()}}).}
 
-\item{engine}{Triangulation engine, currently only \code{"decido"}.}
+\item{engine}{Triangulation engine, \code{"decido"} (ear cutting) or \code{"laridae"}.}
 
-\item{...}{Unused.}
+\item{...}{Unused for \code{"decido"}; for \code{"laridae"}, refinement arguments (see Details).}
 }
 \value{
 A \code{wkpool_tri}.
@@ -32,6 +32,27 @@ part of a multipolygon) is triangulated separately, with its first ring
 as the boundary and later rings as holes, using the path provenance
 recorded by \code{\link[=establish_topology]{establish_topology()}}. Paths that are not closed rings
 (linestrings) are ignored.
+
+The \code{"laridae"} engine (\code{\link[laridae:lari_new]{laridae::lari_new()}}) is a constrained Delaunay
+triangulation of all the polygons at once, with the ring segments as
+constraints, so features that share a boundary share its vertices and
+edges (the mesh conforms), and the triangulation can be refined by
+minimum angle, maximum area or a sizing field. It always merges
+coincident vertices first (\code{\link[=merge_coincident]{merge_coincident()}}). Refinement adds
+vertices: input vertices keep their \code{.vx}, new ones get new ids, so the
+vertex table of the result is larger than the pool's. Arguments in \code{...}
+are passed to \code{\link[laridae:lari_refine]{laridae::lari_refine()}} (\code{min_angle}, \code{max_area}, \code{size},
+\code{max_steiner}, \code{min_edge_length}); with none, the result is the
+constrained Delaunay triangulation of the existing vertices. Each triangle
+is given the feature and part of the polygon it lies in, found from the
+constraints: a point inside each polygon is located in the mesh and the
+polygon is the set of triangles reached from it without crossing one of its
+own boundary edges, so overlapping polygons give a triangle once for each
+polygon that holds it. Holes are not meshed apart from those the mesh cannot
+avoid: a hole that no other polygon fills still has triangles (they carry no
+feature and are dropped), and so counts towards refinement. This needs a
+laridae that returns \code{edge_sources} (later than 0.1.1) and 'decido', which
+supplies the point inside each polygon.
 
 The pool can be triangulated before or after \code{\link[=merge_coincident]{merge_coincident()}}. On a
 raw pool each ring's closing coordinate is its own vertex; it is dropped
