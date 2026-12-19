@@ -32,6 +32,10 @@ overlay_relate_cpp <- function(t0, t1, t2, n_vertex, nbr, g_dim, g_start, g_item
   .Call(`_wkpool_overlay_relate_cpp`, t0, t1, t2, n_vertex, nbr, g_dim, g_start, g_item, g_item2, a, b)
 }
 
+split_at_vertices_cpp <- function(x, y, i0, i1) {
+  .Call(`_wkpool_split_at_vertices_cpp`, x, y, i0, i1)
+}
+
 tri_neighbours_cpp <- function(t0, t1, t2) {
   .Call(`_wkpool_tri_neighbours_cpp`, t0, t1, t2)
 }

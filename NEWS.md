@@ -1,5 +1,16 @@
 # wkpool (development version)
 
+* New `split_at_vertices()`: split each segment at the pool vertices lying
+  exactly on it, strictly between its ends (T-junctions and touches), so
+  they become shared vertices and the edge pieces can be shared edges. No
+  vertex is added or moved, and each piece keeps its segment's feature and
+  path. The test uses an exact orientation sign, so it suits exactly
+  representable coordinates such as vector tile or grid integers. It turns
+  a neighbour's corner on an edge, a hole touching its shell, or the
+  zero-width bridges of a Sutherland-Hodgman clip into edges that
+  `find_shared_edges()` and the other verbs see. The exact orientation
+  code from `tri_locate()` moved to a shared header, `src/orient.h`.
+
 * `pool_triangulate()` gains `engine = "laridae"` (experimental): a constrained
   Delaunay triangulation of all the polygons in a pool at once, using the ring
   segments as constraints, so features that share a boundary share its
