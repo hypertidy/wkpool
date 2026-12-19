@@ -44,10 +44,13 @@ CRS handling, wk handlers, and plotting.
 ## Vertex identity
 
 Coincident vertex detection and merging (with optional periodic x for
-the antimeridian), and topology diagnostics.
+the antimeridian), splitting segments at vertices that lie on them, and
+topology diagnostics.
 
 - [`merge_coincident()`](https://hypertidy.github.io/wkpool/reference/merge_coincident.md)
   : Merge coincident vertices in a pool
+- [`split_at_vertices()`](https://hypertidy.github.io/wkpool/reference/split_at_vertices.md)
+  : Split segments at the vertices lying inside them
 - [`topology_report()`](https://hypertidy.github.io/wkpool/reference/topology_report.md)
   : Report topology diagnostics
 - [`vertex_degree()`](https://hypertidy.github.io/wkpool/reference/vertex_degree.md)
