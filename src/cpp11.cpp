@@ -61,6 +61,13 @@ extern "C" SEXP _wkpool_overlay_relate_cpp(SEXP t0, SEXP t1, SEXP t2, SEXP n_ver
     return cpp11::as_sexp(overlay_relate_cpp(cpp11::as_cpp<cpp11::decay_t<integers>>(t0), cpp11::as_cpp<cpp11::decay_t<integers>>(t1), cpp11::as_cpp<cpp11::decay_t<integers>>(t2), cpp11::as_cpp<cpp11::decay_t<int>>(n_vertex), cpp11::as_cpp<cpp11::decay_t<integers>>(nbr), cpp11::as_cpp<cpp11::decay_t<integers>>(g_dim), cpp11::as_cpp<cpp11::decay_t<integers>>(g_start), cpp11::as_cpp<cpp11::decay_t<integers>>(g_item), cpp11::as_cpp<cpp11::decay_t<integers>>(g_item2), cpp11::as_cpp<cpp11::decay_t<integers>>(a), cpp11::as_cpp<cpp11::decay_t<integers>>(b)));
   END_CPP11
 }
+// split.cpp
+list split_at_vertices_cpp(doubles x, doubles y, integers i0, integers i1);
+extern "C" SEXP _wkpool_split_at_vertices_cpp(SEXP x, SEXP y, SEXP i0, SEXP i1) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(split_at_vertices_cpp(cpp11::as_cpp<cpp11::decay_t<doubles>>(x), cpp11::as_cpp<cpp11::decay_t<doubles>>(y), cpp11::as_cpp<cpp11::decay_t<integers>>(i0), cpp11::as_cpp<cpp11::decay_t<integers>>(i1)));
+  END_CPP11
+}
 // tri_ops.cpp
 integers tri_neighbours_cpp(integers t0, integers t1, integers t2);
 extern "C" SEXP _wkpool_tri_neighbours_cpp(SEXP t0, SEXP t1, SEXP t2) {
@@ -113,21 +120,22 @@ extern "C" SEXP _wkpool_tri_convex_hull_cpp(SEXP x, SEXP y, SEXP t0, SEXP t1, SE
 
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
-    {"_wkpool_dissolve_rings_cpp",   (DL_FUNC) &_wkpool_dissolve_rings_cpp,    6},
-    {"_wkpool_find_arcs_cpp",        (DL_FUNC) &_wkpool_find_arcs_cpp,         3},
-    {"_wkpool_find_faces_cpp",       (DL_FUNC) &_wkpool_find_faces_cpp,        4},
-    {"_wkpool_overlay_pairs_cpp",    (DL_FUNC) &_wkpool_overlay_pairs_cpp,     5},
-    {"_wkpool_overlay_regions_cpp",  (DL_FUNC) &_wkpool_overlay_regions_cpp,   8},
-    {"_wkpool_overlay_relate_cpp",   (DL_FUNC) &_wkpool_overlay_relate_cpp,   11},
-    {"_wkpool_overlay_walk_cpp",     (DL_FUNC) &_wkpool_overlay_walk_cpp,      6},
-    {"_wkpool_tri_boundary_cpp",     (DL_FUNC) &_wkpool_tri_boundary_cpp,      7},
-    {"_wkpool_tri_clip_rect_cpp",    (DL_FUNC) &_wkpool_tri_clip_rect_cpp,     9},
-    {"_wkpool_tri_convex_hull_cpp",  (DL_FUNC) &_wkpool_tri_convex_hull_cpp,   8},
-    {"_wkpool_tri_locate_cpp",       (DL_FUNC) &_wkpool_tri_locate_cpp,        7},
-    {"_wkpool_tri_measures_cpp",     (DL_FUNC) &_wkpool_tri_measures_cpp,      9},
-    {"_wkpool_tri_neighbours_cpp",   (DL_FUNC) &_wkpool_tri_neighbours_cpp,    3},
-    {"_wkpool_tri_relate_cpp",       (DL_FUNC) &_wkpool_tri_relate_cpp,       11},
-    {"_wkpool_tri_vertex_pairs_cpp", (DL_FUNC) &_wkpool_tri_vertex_pairs_cpp,  5},
+    {"_wkpool_dissolve_rings_cpp",    (DL_FUNC) &_wkpool_dissolve_rings_cpp,     6},
+    {"_wkpool_find_arcs_cpp",         (DL_FUNC) &_wkpool_find_arcs_cpp,          3},
+    {"_wkpool_find_faces_cpp",        (DL_FUNC) &_wkpool_find_faces_cpp,         4},
+    {"_wkpool_overlay_pairs_cpp",     (DL_FUNC) &_wkpool_overlay_pairs_cpp,      5},
+    {"_wkpool_overlay_regions_cpp",   (DL_FUNC) &_wkpool_overlay_regions_cpp,    8},
+    {"_wkpool_overlay_relate_cpp",    (DL_FUNC) &_wkpool_overlay_relate_cpp,    11},
+    {"_wkpool_overlay_walk_cpp",      (DL_FUNC) &_wkpool_overlay_walk_cpp,       6},
+    {"_wkpool_split_at_vertices_cpp", (DL_FUNC) &_wkpool_split_at_vertices_cpp,  4},
+    {"_wkpool_tri_boundary_cpp",      (DL_FUNC) &_wkpool_tri_boundary_cpp,       7},
+    {"_wkpool_tri_clip_rect_cpp",     (DL_FUNC) &_wkpool_tri_clip_rect_cpp,      9},
+    {"_wkpool_tri_convex_hull_cpp",   (DL_FUNC) &_wkpool_tri_convex_hull_cpp,    8},
+    {"_wkpool_tri_locate_cpp",        (DL_FUNC) &_wkpool_tri_locate_cpp,         7},
+    {"_wkpool_tri_measures_cpp",      (DL_FUNC) &_wkpool_tri_measures_cpp,       9},
+    {"_wkpool_tri_neighbours_cpp",    (DL_FUNC) &_wkpool_tri_neighbours_cpp,     3},
+    {"_wkpool_tri_relate_cpp",        (DL_FUNC) &_wkpool_tri_relate_cpp,        11},
+    {"_wkpool_tri_vertex_pairs_cpp",  (DL_FUNC) &_wkpool_tri_vertex_pairs_cpp,   5},
     {NULL, NULL, 0}
 };
 }

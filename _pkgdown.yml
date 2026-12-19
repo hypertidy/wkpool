@@ -43,9 +43,11 @@ reference:
 - title: Vertex identity
   desc: >
     Coincident vertex detection and merging (with optional periodic x for
-    the antimeridian), and topology diagnostics.
+    the antimeridian), splitting segments at vertices that lie on them,
+    and topology diagnostics.
   contents:
   - merge_coincident
+  - split_at_vertices
   - topology_report
   - vertex_degree
 
